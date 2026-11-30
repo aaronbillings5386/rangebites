@@ -10,8 +10,9 @@ icons/
 *.ico
 package-lock.json
 sitemap.xml
-# Kept byte-identical to the live 20261016e deploy.
+# Kept byte-identical to the live 20261128c deploy.
 app.js
 config.js
 styles.css
 themes/holiday.css
+themes/holiday-themes.js

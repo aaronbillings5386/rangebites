@@ -4,8 +4,8 @@
       "upstream": "https://overpass.openstreetmap.fr/api/interpreter",
       "method": "POST",
       "headers": {
-        "User-Agent": "RangeBites/1.0 (+https://rangebites.com; rangebites@agentmail.to)",
-        "Referer": "https://rangebites.com"
+        "User-Agent": "RangeBites/1.0 (+https://rangebites.com)",
+        "Referer": "https://rangebites.com/"
       },
       "rateLimit": "200/hour/ip"
     },
@@ -13,8 +13,8 @@
       "upstream": "https://nominatim.openstreetmap.org/search",
       "method": "GET",
       "headers": {
-        "User-Agent": "RangeBites/1.0 (+https://rangebites.com; rangebites@agentmail.to)",
-        "Referer": "https://rangebites.com"
+        "User-Agent": "RangeBites/1.0 (+https://rangebites.com)",
+        "Referer": "https://rangebites.com/"
       },
       "rateLimit": "60/hour/ip"
     }

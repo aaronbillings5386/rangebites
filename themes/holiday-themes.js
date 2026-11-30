@@ -44,7 +44,7 @@
 
   function containsNewYear(date) {
     var p = partFromDate(date);
-    return (p.m === 1 && p.d === 1) || (p.m === 12 && p.d >= 27);
+    return p.m === 1 && p.d === 1;
   }
 
   function containsHalloween(date) {
@@ -53,17 +53,18 @@
 
   function containsChristmas(date) {
     var p = partFromDate(date);
-    return p.m === 12 && p.d >= 1 && p.d <= 26;
+    return p.m === 12 && p.d >= 1 && p.d <= 31;
   }
 
   function containsVeterans(date) {
-    var p = partFromDate(date);
-    return p.m === 11 && p.d === 11;
+    return false;
   }
 
   function containsThanksgiving(date) {
+    var p = partFromDate(date);
+    if (p.m !== 11) return false;
     var tg = H.usHolidays(date.getFullYear()).thanksgiving;
-    return between(date, addDays(tg, -14), tg);
+    return between(date, { y: p.y, m: 11, d: 1 }, tg);
   }
 
   function containsIndependence(date) {
@@ -73,7 +74,7 @@
 
   function containsStPatricks(date) {
     var p = partFromDate(date);
-    return p.m === 3 && p.d >= 10 && p.d <= 17;
+    return p.m === 3 && p.d >= 1 && p.d <= 17;
   }
 
   function containsEaster(date) {
@@ -87,23 +88,19 @@
   }
 
   function containsPresidents(date) {
-    var monday = H.usHolidays(date.getFullYear()).presidentsDay;
-    return weekendThrough(date, monday);
+    return false;
   }
 
   function containsMemorial(date) {
-    var monday = H.usHolidays(date.getFullYear()).memorialDay;
-    return weekendThrough(date, monday);
+    return false;
   }
 
   function containsLabor(date) {
-    var monday = H.usHolidays(date.getFullYear()).laborDay;
-    return weekendThrough(date, monday);
+    return false;
   }
 
   function containsMlk(date) {
-    var monday = H.usHolidays(date.getFullYear()).mlkDay;
-    return weekendThrough(date, monday);
+    return false;
   }
 
   var HOLIDAYS = [
@@ -129,12 +126,50 @@
     return null;
   }
 
+  var THEME_ALIASES = {
+    newyear: "new-year",
+    "new-years": "new-year",
+    newyears: "new-year",
+    "new-years-day": "new-year",
+    stpatricks: "st-patricks",
+    stpatrick: "st-patricks",
+    "st-patrick": "st-patricks",
+    "st-patricks-day": "st-patricks",
+    valentinesday: "valentines",
+    valentine: "valentines",
+    "valentines-day": "valentines",
+    xmas: "christmas",
+    july4: "independence",
+    july4th: "independence",
+    "july-4": "independence",
+    "july-4th": "independence",
+    "independence-day": "independence",
+    "4th": "independence",
+    thanksgivingday: "thanksgiving",
+    "thanksgiving-day": "thanksgiving",
+    veteransday: "veterans",
+    "veterans-day": "veterans",
+    presidentsday: "presidents",
+    "presidents-day": "presidents",
+    memorialday: "memorial",
+    "memorial-day": "memorial",
+    laborday: "labor",
+    "labor-day": "labor",
+    mlkday: "mlk",
+    "mlk-day": "mlk",
+  };
+
+  function normalizeThemeId(value) {
+    var id = String(value == null ? "" : value).trim().toLowerCase();
+    return THEME_ALIASES[id] || id;
+  }
+
   function readThemeQuery(search) {
     try {
       var params = new URLSearchParams(search == null ? "" : String(search));
       var value = params.get("theme");
       if (value == null) return "";
-      return String(value).trim().toLowerCase();
+      return normalizeThemeId(value);
     } catch (err) {
       return "";
     }
@@ -156,7 +191,7 @@
 
   function selectHolidayTheme(date, options) {
     var opts = options || {};
-    var query = opts.query == null ? "" : String(opts.query).trim().toLowerCase();
+    var query = normalizeThemeId(opts.query == null ? "" : opts.query);
     if (query === "default") return "default";
     if (query) {
       var forced = findHoliday(query);
@@ -642,20 +677,294 @@
       "0 0 280 80",
       280,
       80,
-      '<g fill="#f4f7fb">' +
-        '<circle cx="20" cy="12" r="2.2"/><circle cx="54" cy="28" r="1.6"/><circle cx="88" cy="10" r="2"/>' +
-        '<circle cx="130" cy="24" r="1.4"/><circle cx="170" cy="8" r="2.2"/><circle cx="210" cy="22" r="1.6"/>' +
-        '<circle cx="248" cy="12" r="2"/><circle cx="36" cy="48" r="1.5"/><circle cx="150" cy="46" r="1.8"/>' +
-        '<circle cx="230" cy="50" r="1.4"/>' +
+      svgFlake(18, 12, 0.7) +
+        svgFlake(86, 10, 0.55) +
+        svgFlake(164, 8, 0.65) +
+        svgFlake(236, 14, 0.5) +
+        '<g fill="#f4f7fb" opacity="0.9">' +
+        '<circle cx="48" cy="28" r="1.5"/><circle cx="120" cy="20" r="1.3"/><circle cx="198" cy="26" r="1.6"/>' +
+        '<circle cx="260" cy="36" r="1.2"/><circle cx="34" cy="50" r="1.4"/><circle cx="152" cy="46" r="1.7"/>' +
+        '<circle cx="220" cy="52" r="1.3"/><circle cx="74" cy="58" r="1.2"/>' +
         "</g>",
     );
   }
 
-  function artBox(headerInner, listInner) {
+
+  function glowFilter() {
+    glowFilter._n = (glowFilter._n || 0) + 1;
+    var id = "rbGlow" + glowFilter._n;
+    return {
+      def:
+        '<defs><filter id="' +
+        id +
+        '" x="-80%" y="-80%" width="260%" height="260%">' +
+        '<feGaussianBlur stdDeviation="1.7" result="b"/>' +
+        '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>',
+      use: "filter=\"url(#" + id + ")\"",
+    };
+  }
+
+  function svgTree(cls) {
+    var g = glowFilter();
+    return svg(
+      cls,
+      "0 0 80 100",
+      40,
+      50,
+      g.def +
+        '<ellipse cx="40" cy="94" rx="18" ry="3.2" fill="#000" opacity="0.22"/>' +
+        '<rect x="36" y="84" width="8" height="14" rx="1.2" fill="#5a3a22"/>' +
+        '<path fill="#10281c" d="M40 8l26 32H14z"/>' +
+        '<path fill="#163828" d="M40 22l28 34H12z"/>' +
+        '<path fill="#1c4e34" d="M40 38l30 38H10z"/>' +
+        '<path fill="#2a7a4c" opacity="0.38" d="M40 18l-10 22 4 2 6-14 8 18 3-2z"/>' +
+        '<polygon points="40,2 42.8,8.8 50.2,9.2 44.4,13.6 46.4,20.8 40,16.6 33.6,20.8 35.6,13.6 29.8,9.2 37.2,8.8" fill="#f2c14e"/>' +
+        '<circle class="is-glow is-d2" cx="40" cy="36" r="2.1" fill="#f2c14e" ' + g.use + "/>" +
+        '<circle class="is-glow" cx="30" cy="52" r="2" fill="#e15d5d" ' + g.use + "/>" +
+        '<circle class="is-glow is-d3" cx="50" cy="54" r="1.9" fill="#f4f7fb" ' + g.use + "/>" +
+        '<circle class="is-glow is-d2" cx="40" cy="66" r="2" fill="#f2c14e" ' + g.use + "/>" +
+        '<circle class="is-glow" cx="26" cy="72" r="1.8" fill="#7eb6ff" ' + g.use + "/>" +
+        '<circle class="is-glow is-d3" cx="54" cy="74" r="1.8" fill="#e15d5d" ' + g.use + "/>",
+    );
+  }
+
+  function svgWreath(cls) {
+    var g = glowFilter();
+    return svg(
+      cls,
+      "0 0 64 64",
+      32,
+      32,
+      g.def +
+        '<circle cx="32" cy="30" r="20" fill="none" stroke="#123024" stroke-width="12"/>' +
+        '<circle cx="32" cy="30" r="20" fill="none" stroke="#1f5c3a" stroke-width="7"/>' +
+        '<circle cx="32" cy="30" r="20" fill="none" stroke="#2f7a4d" stroke-width="3" opacity="0.75"/>' +
+        '<circle cx="32" cy="11" r="2.2" fill="#c0392b"/>' +
+        '<circle cx="48" cy="18" r="2" fill="#c0392b"/>' +
+        '<circle cx="52" cy="34" r="2.1" fill="#c0392b"/>' +
+        '<circle cx="44" cy="48" r="1.9" fill="#c0392b"/>' +
+        '<circle cx="20" cy="48" r="2" fill="#c0392b"/>' +
+        '<circle cx="12" cy="32" r="2.1" fill="#c0392b"/>' +
+        '<circle cx="16" cy="16" r="1.8" fill="#c0392b"/>' +
+        '<circle class="is-glow" cx="40" cy="16" r="1.5" fill="#f2c14e" ' + g.use + "/>" +
+        '<circle class="is-glow is-d2" cx="50" cy="28" r="1.5" fill="#f2c14e" ' + g.use + "/>" +
+        '<circle class="is-glow is-d3" cx="14" cy="24" r="1.5" fill="#f2c14e" ' + g.use + "/>" +
+        '<path fill="#c0392b" d="M26 48c0-4 12-4 12 0 0 4-6 8-6 8s-6-4-6-8z"/>' +
+        '<path fill="#f2c14e" d="M32 50l-7 8 7-3 7 8z"/>',
+    );
+  }
+
+  function svgLights(cls) {
+    var bulbs = "";
+    var colors = ["#f2c14e", "#e15d5d", "#f4f7fb", "#3dbe6a", "#7eb6ff"];
+    var delays = ["", " is-d2", " is-d3", "", " is-d2"];
+    var i, n = 22;
+    for (i = 0; i < n; i++) {
+      var x = 24 + i * (1232 / (n - 1));
+      var y = 10 + (i % 2) * 6;
+      bulbs +=
+        '<circle class="is-glow' +
+        delays[i % 5] +
+        '" cx="' +
+        x +
+        '" cy="' +
+        y +
+        '" r="5.2" fill="' +
+        colors[i % 5] +
+        '"/>';
+    }
+    return svg(
+      cls,
+      "0 0 1280 24",
+      1280,
+      18,
+      '<path d="M8 8C200 22 400 6 640 14S 1000 6 1272 16" fill="none" stroke="#3a2a18" stroke-width="2" stroke-linecap="round"/>' +
+        bulbs,
+      'preserveAspectRatio="none"',
+    );
+  }
+
+  function svgFlake(x, y, s) {
+    return (
+      '<g transform="translate(' +
+      x +
+      " " +
+      y +
+      ") scale(" +
+      s +
+      ')" fill="none" stroke="#f4f7fb" stroke-width="1.15" stroke-linecap="round">' +
+      '<path d="M0-6v12M-5.2-3 5.2 3M-5.2 3 5.2-3"/>' +
+      "</g>"
+    );
+  }
+
+  function svgCupid(cls) {
+    return svg(
+      cls,
+      "0 0 72 64",
+      36,
+      32,
+      '<ellipse cx="34" cy="58" rx="14" ry="2.4" fill="#000" opacity="0.16"/>' +
+        '<path fill="#f4e1d4" d="M26 30c0-8 4-14 10-14s10 6 10 14c0 8-4 16-10 16s-10-8-10-16z"/>' +
+        '<circle cx="36" cy="22" r="7" fill="#f4e1d4"/>' +
+        '<path fill="#ff7aa2" d="M26 18c-8-10 6-14 10-4 4-10 18-6 10 4"/>' +
+        '<path fill="#fff6ea" d="M18 34c-8-2-10 10-2 12 6 0 10-6 10-10zM54 34c8-2 10 10 2 12-6 0-10-6-10-10z"/>' +
+        '<path d="M46 30l18-8M46 30l16 6" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path fill="#c0392b" d="M62 20l8 2-6 4z"/>' +
+        '<circle cx="33" cy="21" r="1.1" fill="#2a1408"/>' +
+        '<circle cx="39" cy="21" r="1.1" fill="#2a1408"/>',
+    );
+  }
+
+  function svgCobweb(cls) {
+    return svg(
+      cls,
+      "0 0 80 56",
+      80,
+      40,
+      '<g fill="none" stroke="#f4f0ea" stroke-opacity="0.55" stroke-width="1.15" stroke-linecap="round">' +
+        '<path d="M2 2c18 6 38 8 76 6"/>' +
+        '<path d="M2 2c8 16 12 32 10 52"/>' +
+        '<path d="M2 2l24 20M2 2l16 28M2 2l36 14"/>' +
+        '<path d="M14 10c8 6 22 8 36 6"/>' +
+        '<path d="M12 22c10 6 22 8 32 4"/>' +
+        "</g>",
+    );
+  }
+
+  function svgCorn(cls) {
+    return svg(
+      cls,
+      "0 0 40 72",
+      20,
+      36,
+      '<path fill="#3dbe6a" d="M8 16c-6 18-2 40 8 52 2-16 2-34-2-52zM32 16c6 18 2 40-8 52-2-16-2-34 2-52z"/>' +
+        '<ellipse cx="20" cy="34" rx="10" ry="22" fill="#f2c14e"/>' +
+        '<path d="M14 20c4 2 8 2 12 0M14 28c4 2 8 2 12 0M14 36c4 2 8 2 12 0M14 44c4 2 8 2 12 0" fill="none" stroke="#e07a2f" stroke-width="1.2"/>' +
+        '<path fill="#2f7a4d" d="M16 8l4 10 4-10c-2 0-4-4-4-4s-2 4-4 4z"/>',
+    );
+  }
+
+  function artBox(headerInner, listInner, frameInner, footInner) {
     return {
       header: '<div class="holiday-header-art" id="holiday-header-art" aria-hidden="true">' + headerInner + "</div>",
       list: '<div class="holiday-list-scene" id="holiday-list-scene" aria-hidden="true">' + listInner + "</div>",
+      frame: frameInner
+        ? '<div class="holiday-frame" id="holiday-frame" aria-hidden="true">' + frameInner + "</div>"
+        : "",
+      foot:
+        '<div class="holiday-footer-edge" id="holiday-footer-edge" aria-hidden="true">' +
+        (footInner || "") +
+        "</div>",
     };
+  }
+
+  function themeFrame(left, right) {
+    return (
+      '<div class="hf-left">' +
+      (left || "") +
+      '</div><div class="hf-right">' +
+      (right || "") +
+      "</div>"
+    );
+  }
+
+
+  function svgElf(cls) {
+    return svg(
+      cls,
+      "0 0 48 72",
+      24,
+      36,
+      '<ellipse cx="24" cy="68" rx="12" ry="2.2" fill="#000" opacity="0.18"/>' +
+        '<path fill="#1f5c3a" d="M24 6l14 22H10z"/>' +
+        '<circle cx="24" cy="8" r="3" fill="#f2c14e"/>' +
+        '<circle cx="24" cy="30" r="8" fill="#f0c8b0"/>' +
+        '<path fill="#f0c8b0" d="M16 30l-4 6 5-2M32 30l4 6-5-2"/>' +
+        '<circle cx="21" cy="29" r="1.15" fill="#2a1408"/>' +
+        '<circle cx="27" cy="29" r="1.15" fill="#2a1408"/>' +
+        '<path d="M21 33c2 2 4 2 6 0" fill="none" stroke="#c0392b" stroke-width="1.1" stroke-linecap="round"/>' +
+        '<path fill="#2f7a4d" d="M16 38h16l3 20H13z"/>' +
+        '<rect x="14" y="38" width="20" height="5" rx="1" fill="#c0392b"/>' +
+        '<path fill="#f4f7fb" d="M18 58h4v8h-4zM26 58h4v8h-4z"/>',
+    );
+  }
+
+  function svgGingerbread(cls) {
+    return svg(
+      cls,
+      "0 0 48 72",
+      24,
+      36,
+      '<ellipse cx="24" cy="68" rx="12" ry="2.2" fill="#000" opacity="0.16"/>' +
+        '<path fill="#a8642e" d="M18 16c0-8 12-8 12 0v6h8l2 8-8 2 4 18-8 2-4-12-4 12-8-2 4-18-8-2 2-8h8z"/>' +
+        '<circle cx="21" cy="20" r="1.3" fill="#2a1408"/>' +
+        '<circle cx="27" cy="20" r="1.3" fill="#2a1408"/>' +
+        '<path d="M21 24c2 2.2 4 2.2 6 0" fill="none" stroke="#fff6ea" stroke-width="1.3" stroke-linecap="round"/>' +
+        '<circle cx="24" cy="32" r="1.5" fill="#c0392b"/>' +
+        '<circle cx="24" cy="38" r="1.5" fill="#c0392b"/>' +
+        '<path d="M16 30h6M26 30h6" stroke="#fff6ea" stroke-width="1.4" stroke-linecap="round"/>',
+    );
+  }
+
+  function svgSleigh(cls) {
+    return svg(
+      cls,
+      "0 0 180 72",
+      180,
+      40,
+      '<ellipse cx="90" cy="68" rx="70" ry="3" fill="#000" opacity="0.14"/>' +
+        '<path d="M18 20l6 16M14 28l12 4M40 16l-2 18M46 22l-10 8" fill="none" stroke="#c47a3a" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<ellipse cx="32" cy="40" rx="12" ry="10" fill="#c47a3a"/>' +
+        '<ellipse cx="44" cy="54" rx="14" ry="8" fill="#a8642e"/>' +
+        '<circle cx="50" cy="42" r="2.4" fill="#e23b3b"/>' +
+        '<path d="M58 22l6 16M54 30l12 4M80 16l-2 18M86 22l-10 8" fill="none" stroke="#c47a3a" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<ellipse cx="72" cy="40" rx="12" ry="10" fill="#c47a3a"/>' +
+        '<ellipse cx="84" cy="54" rx="14" ry="8" fill="#a8642e"/>' +
+        '<circle cx="90" cy="42" r="2.4" fill="#e23b3b"/>' +
+        '<path d="M18 38c20 4 40 4 70 2" fill="none" stroke="#8a3e1a" stroke-width="1.6"/>' +
+        '<path fill="#c0392b" d="M96 34h52l8 18H92z"/>' +
+        '<path fill="#f2c14e" d="M100 30h20l4 8h-24z"/>' +
+        '<path fill="none" stroke="#f4f7fb" stroke-width="2.2" stroke-linecap="round" d="M96 54c20 8 48 8 68 0"/>' +
+        '<path fill="#d7263d" d="M128 18l10 14h-20z"/>' +
+        '<circle cx="138" cy="16" r="3" fill="#f4f7fb"/>' +
+        '<circle cx="138" cy="34" r="7" fill="#f0c8b0"/>' +
+        '<path fill="#f4f7fb" d="M132 40h12l2 8h-16z"/>',
+    );
+  }
+
+  function svgHollyPost(cls) {
+    return svg(
+      cls,
+      "0 0 36 160",
+      18,
+      80,
+      '<rect x="16" y="8" width="4" height="144" rx="1.5" fill="#1f5c3a"/>' +
+        '<ellipse cx="12" cy="28" rx="8" ry="5" fill="#2f7a4d" transform="rotate(-30 12 28)"/>' +
+        '<ellipse cx="24" cy="28" rx="8" ry="5" fill="#1f5c3a" transform="rotate(30 24 28)"/>' +
+        '<circle cx="18" cy="30" r="2.2" fill="#c0392b"/>' +
+        '<circle cx="14" cy="34" r="1.8" fill="#c0392b"/>' +
+        '<circle cx="22" cy="34" r="1.8" fill="#c0392b"/>' +
+        '<ellipse cx="12" cy="80" rx="8" ry="5" fill="#2f7a4d" transform="rotate(-30 12 80)"/>' +
+        '<ellipse cx="24" cy="80" rx="8" ry="5" fill="#1f5c3a" transform="rotate(30 24 80)"/>' +
+        '<circle cx="18" cy="82" r="2.2" fill="#c0392b"/>' +
+        '<ellipse cx="12" cy="130" rx="8" ry="5" fill="#2f7a4d" transform="rotate(-30 12 130)"/>' +
+        '<ellipse cx="24" cy="130" rx="8" ry="5" fill="#1f5c3a" transform="rotate(30 24 130)"/>' +
+        '<circle cx="18" cy="132" r="2.2" fill="#c0392b"/>',
+    );
+  }
+
+  function svgCandyCane(cls) {
+    return svg(
+      cls,
+      "0 0 36 80",
+      18,
+      40,
+      '<path d="M22 16c0-10-16-10-16 0" fill="none" stroke="#f4f7fb" stroke-width="8" stroke-linecap="round"/>' +
+        '<path d="M22 16v52" fill="none" stroke="#f4f7fb" stroke-width="8" stroke-linecap="round"/>' +
+        '<path d="M22 16c0-10-16-10-16 0" fill="none" stroke="#c0392b" stroke-width="8" stroke-linecap="round" stroke-dasharray="6 6"/>' +
+        '<path d="M22 16v52" fill="none" stroke="#c0392b" stroke-width="8" stroke-linecap="round" stroke-dasharray="6 6"/>',
+    );
   }
 
   function takeNode(doc, markup) {
@@ -674,24 +983,34 @@
     if (list && typeof list.appendChild === "function" && !doc.getElementById("holiday-list-scene")) {
       list.appendChild(takeNode(doc, box.list));
     }
+    if (box.frame && list && typeof list.appendChild === "function" && !doc.getElementById("holiday-frame")) {
+      list.appendChild(takeNode(doc, box.frame));
+    }
+    if (box.foot && list && typeof list.appendChild === "function" && !doc.getElementById("holiday-footer-edge")) {
+      list.appendChild(takeNode(doc, box.foot));
+    }
   }
 
   function paintNewYear(doc) {
     paint(
       doc,
       artBox(
-        svgConfetti("hh-f") +
+        svgBunting("hh-toplights") +
+          svgConfetti("hh-f") +
           svgClock("hh-a") +
           svgBurst("hh-b is-burst", "#ff7aa2") +
           svgBurst("hh-c is-burst is-d2", "#7eb6ff") +
           svgBurst("hh-d is-burst is-d3", "#f2c14e") +
-          svgClock("hh-e"),
+          svgClock("hh-e") +
+          svgStar("hh-deer is-float", "#f2c14e"),
         svgConfetti("hl-f") +
           svgBurst("hl-a is-burst", "#ff7aa2") +
           svgBurst("hl-b is-burst is-d2", "#7eb6ff") +
           svgClock("hl-c") +
           svgBurst("hl-d is-burst is-d3", "#f2c14e") +
           svgClock("hl-e"),
+        themeFrame(svgStar("hf-post is-burst", "#f2c14e") + svgClock("hf-cane"), svgBurst("hf-elf is-burst", "#7eb6ff") + svgStar("hf-ginger", "#fff6ea")),
+        svgBunting("hf-footlights"),
       ),
     );
   }
@@ -700,8 +1019,10 @@
     paint(
       doc,
       artBox(
-        svgSunrise("hh-a") + svgDove("hh-d") + svgSunrise("hh-e"),
-        svgSunrise("hl-a") + svgDove("hl-c") + svgSunrise("hl-e") + svgDove("hl-d"),
+        svgSunrise("hh-toplights") + svgSunrise("hh-a") + svgDove("hh-sleigh") + svgSunrise("hh-e") + svgDove("hh-elf"),
+        svgSunrise("hl-a") + svgDove("hl-sleigh") + svgSunrise("hl-e") + svgDove("hl-d"),
+        themeFrame(svgDove("hf-post") + svgSunrise("hf-cane"), svgDove("hf-elf") + svgSunrise("hf-ginger")),
+        svgSunrise("hf-footlights"),
       ),
     );
   }
@@ -710,16 +1031,23 @@
     paint(
       doc,
       artBox(
-        svgHeart("hh-a is-float", "#ff7aa2") +
+        svgHeart("hh-toplights is-float", "#ff7aa2") +
+          svgHeart("hh-a is-float", "#ff7aa2") +
           svgHeart("hh-b is-float is-d2", "#fff6ea") +
-          svgHeart("hh-c is-float is-d3", "#ff8fa3") +
-          svgHeart("hh-d is-float", "#ff7aa2") +
-          svgHeart("hh-e is-float is-d2", "#fff6ea"),
+          svgCupid("hh-sleigh is-float is-d3") +
+          svgHeart("hh-d is-float", "#ff8fa3") +
+          svgHeart("hh-e is-float is-d2", "#ff7aa2") +
+          svgHeart("hh-elf is-float is-d3", "#fff6ea"),
         svgHeart("hl-a is-float", "#ff7aa2") +
-          svgHeart("hl-b is-float is-d2", "#fff6ea") +
+          svgCupid("hl-sleigh is-float is-d2") +
           svgHeart("hl-c is-float is-d3", "#ff8fa3") +
-          svgHeart("hl-d is-float", "#ff7aa2") +
-          svgHeart("hl-e is-float is-d2", "#fff6ea"),
+          svgHeart("hl-d is-float", "#fff6ea") +
+          svgHeart("hl-e is-float is-d2", "#ff7aa2"),
+        themeFrame(
+          svgHeart("hf-post is-float", "#ff7aa2") + svgHeart("hf-cane is-float is-d2", "#fff6ea"),
+          svgHeart("hf-elf is-float is-d3", "#ff8fa3") + svgCupid("hf-ginger"),
+        ),
+        svgHeart("hf-footlights is-float", "#ff7aa2"),
       ),
     );
   }
@@ -728,16 +1056,14 @@
     paint(
       doc,
       artBox(
-        svgFlag("hh-a") +
+        svgBunting("hh-toplights") +
+          svgFlag("hh-a") +
           svgStar("hh-b", "#f2c14e") +
-          svgFlag("hh-d") +
-          svgBunting("hh-g") +
+          svgFlag("hh-sleigh") +
           svgStar("hh-e", "#f4f7fb"),
-        svgBunting("hl-f") +
-          svgFlag("hl-a") +
-          svgStar("hl-b", "#f2c14e") +
-          svgFlag("hl-d") +
-          svgStar("hl-e", "#f4f7fb"),
+        svgBunting("hl-f") + svgFlag("hl-a") + svgStar("hl-b", "#f2c14e") + svgFlag("hl-sleigh") + svgStar("hl-e", "#f4f7fb"),
+        themeFrame(svgFlag("hf-post") + svgStar("hf-cane", "#f2c14e"), svgFlag("hf-elf") + svgStar("hf-ginger", "#fff6ea")),
+        svgBunting("hf-footlights"),
       ),
     );
   }
@@ -746,12 +1072,23 @@
     paint(
       doc,
       artBox(
-        svgShamrock("hh-a is-float") + svgRainbow("hh-b") + svgPot("hh-d") + svgShamrock("hh-e is-float is-d2"),
-        svgRainbow("hl-b") +
+        svgShamrock("hh-toplights is-float") +
+          svgShamrock("hh-a is-float") +
+          svgRainbow("hh-sleigh") +
+          svgPot("hh-d") +
+          svgShamrock("hh-e is-float is-d2") +
+          svgShamrock("hh-c is-float is-d3") +
+          svgPot("hh-elf"),
+        svgRainbow("hl-sleigh") +
           svgShamrock("hl-a is-float") +
           svgPot("hl-d") +
           svgShamrock("hl-e is-float is-d2") +
           svgRainbow("hl-c"),
+        themeFrame(
+          svgShamrock("hf-post is-float") + svgPot("hf-cane"),
+          svgShamrock("hf-elf is-float is-d2") + svgRainbow("hf-ginger"),
+        ),
+        svgShamrock("hf-footlights is-float"),
       ),
     );
   }
@@ -760,16 +1097,23 @@
     paint(
       doc,
       artBox(
-        svgEgg("hh-a", "#ff8fa3") +
+        svgFlower("hh-toplights is-float") +
+          svgEgg("hh-a", "#ff8fa3") +
           svgFlower("hh-b is-float") +
-          svgBunny("hh-d") +
+          svgBunny("hh-sleigh") +
           svgEgg("hh-e", "#c8f0d4") +
-          svgFlower("hh-c is-float is-d2"),
+          svgFlower("hh-c is-float is-d2") +
+          svgEgg("hh-elf", "#7eb6ff"),
         svgEgg("hl-a", "#ff8fa3") +
           svgFlower("hl-b is-float") +
-          svgBunny("hl-d") +
+          svgBunny("hl-sleigh") +
           svgEgg("hl-e", "#c8f0d4") +
           svgFlower("hl-c is-float is-d2"),
+        themeFrame(
+          svgFlower("hf-post is-float") + svgEgg("hf-cane", "#ff8fa3"),
+          svgBunny("hf-elf") + svgFlower("hf-ginger is-float is-d2"),
+        ),
+        svgFlower("hf-footlights is-float"),
       ),
     );
   }
@@ -778,8 +1122,10 @@
     paint(
       doc,
       artBox(
-        svgFlag("hh-a") + svgPoppy("hh-b") + svgPoppy("hh-d") + svgFlag("hh-e"),
-        svgFlag("hl-a") + svgPoppy("hl-b") + svgPoppy("hl-c") + svgFlag("hl-d") + svgPoppy("hl-e"),
+        svgFlag("hh-toplights") + svgFlag("hh-a") + svgPoppy("hh-b") + svgPoppy("hh-sleigh") + svgFlag("hh-e"),
+        svgFlag("hl-a") + svgPoppy("hl-b") + svgPoppy("hl-sleigh") + svgFlag("hl-d") + svgPoppy("hl-e"),
+        themeFrame(svgPoppy("hf-post") + svgFlag("hf-cane"), svgPoppy("hf-elf") + svgFlag("hf-ginger")),
+        svgFlag("hf-footlights"),
       ),
     );
   }
@@ -788,16 +1134,23 @@
     paint(
       doc,
       artBox(
-        svgBurst("hh-a is-burst", "#f2c14e") +
+        svgBunting("hh-toplights") +
+          svgBurst("hh-a is-burst", "#f2c14e") +
           svgFlag("hh-b") +
-          svgBurst("hh-c is-burst is-d2", "#7eb6ff") +
+          svgBurst("hh-sleigh is-burst is-d2", "#7eb6ff") +
           svgFlag("hh-d") +
-          svgStar("hh-e", "#fff6ea"),
-        svgBurst("hl-a is-burst", "#ff7aa2") +
+          svgStar("hh-e is-float", "#fff6ea") +
+          svgStar("hh-elf is-float is-d3", "#f2c14e"),
+        svgBurst("hl-a is-burst", "#c0392b") +
           svgFlag("hl-b") +
-          svgStar("hl-c", "#f2c14e") +
-          svgBurst("hl-d is-burst is-d2", "#7eb6ff") +
+          svgStar("hl-c is-float", "#f2c14e") +
+          svgBurst("hl-sleigh is-burst is-d2", "#7eb6ff") +
           svgFlag("hl-e"),
+        themeFrame(
+          svgFlag("hf-post") + svgStar("hf-cane is-float", "#f2c14e"),
+          svgFlag("hf-elf") + svgBurst("hf-ginger is-burst", "#7eb6ff"),
+        ),
+        svgBunting("hf-footlights"),
       ),
     );
   }
@@ -806,8 +1159,10 @@
     paint(
       doc,
       artBox(
-        svgBasket("hh-a") + svgTools("hh-d") + svgBasket("hh-e"),
-        svgBasket("hl-a") + svgTools("hl-c") + svgBasket("hl-d") + svgTools("hl-e"),
+        svgBasket("hh-toplights") + svgBasket("hh-a") + svgTools("hh-sleigh") + svgBasket("hh-e") + svgTools("hh-elf"),
+        svgBasket("hl-a") + svgTools("hl-sleigh") + svgBasket("hl-d") + svgTools("hl-e"),
+        themeFrame(svgTools("hf-post") + svgBasket("hf-cane"), svgTools("hf-elf") + svgBasket("hf-ginger")),
+        svgBasket("hf-footlights"),
       ),
     );
   }
@@ -816,21 +1171,29 @@
     paint(
       doc,
       artBox(
-        svgStars("hh-stars") +
+        svgCobweb("hh-toplights") +
+          svgStars("hh-stars") +
+          svgCobweb("hh-web") +
           svgSkyline("hh-skyline") +
           svgMoon("hh-moon") +
           svgBat("hh-bat hh-bat-a") +
           svgBat("hh-bat hh-bat-b") +
-          svgGhost("hh-ghost") +
+          svgGhost("hh-ghost is-float") +
           svgPumpkin("hh-pumpkin hh-pumpkin-a") +
           svgPumpkin("hh-pumpkin hh-pumpkin-b"),
         svgMoon("hl-moon") +
+          svgCobweb("hl-web") +
           svgBat("hl-bat hl-bat-a") +
           svgBat("hl-bat hl-bat-b") +
-          svgGhost("hl-ghost") +
+          svgGhost("hl-ghost is-float") +
           svgSkyline("hl-skyline") +
           svgPumpkin("hl-pumpkin hl-pumpkin-a") +
           svgPumpkin("hl-pumpkin hl-pumpkin-b"),
+        themeFrame(
+          svgCobweb("hf-post") + svgPumpkin("hf-cane"),
+          svgGhost("hf-elf is-float") + svgBat("hf-ginger"),
+        ),
+        svgSkyline("hf-footlights"),
       ),
     );
   }
@@ -839,8 +1202,10 @@
     paint(
       doc,
       artBox(
-        svgFlag("hh-a") + svgStar("hh-d", "#f2c14e") + svgFlag("hh-e"),
-        svgFlag("hl-a") + svgStar("hl-c", "#f2c14e") + svgFlag("hl-d") + svgStar("hl-e", "#f2c14e"),
+        svgBunting("hh-toplights") + svgFlag("hh-a") + svgStar("hh-sleigh", "#f2c14e") + svgFlag("hh-e") + svgStar("hh-elf", "#fff6ea"),
+        svgFlag("hl-a") + svgStar("hl-sleigh", "#f2c14e") + svgFlag("hl-d") + svgStar("hl-e", "#f2c14e"),
+        themeFrame(svgFlag("hf-post") + svgStar("hf-cane", "#f2c14e"), svgFlag("hf-elf") + svgStar("hf-ginger", "#fff6ea")),
+        svgBunting("hf-footlights"),
       ),
     );
   }
@@ -849,15 +1214,23 @@
     paint(
       doc,
       artBox(
-        svgLeaf("hh-a is-float", "#c4522a") +
+        svgLeaf("hh-toplights is-float", "#c4522a") +
+          svgLeaf("hh-a is-float", "#c4522a") +
           svgLeaf("hh-b is-float is-d2", "#e07a2f") +
-          svgTurkey("hh-d") +
-          svgPie("hh-e"),
+          svgTurkey("hh-sleigh") +
+          svgCorn("hh-c") +
+          svgPie("hh-e") +
+          svgLeaf("hh-elf is-float is-d3", "#f2c14e"),
         svgLeaf("hl-a is-float", "#c4522a") +
-          svgLeaf("hl-b is-float is-d2", "#e07a2f") +
-          svgTurkey("hl-d") +
+          svgCorn("hl-b") +
+          svgTurkey("hl-sleigh") +
           svgPie("hl-c") +
           svgLeaf("hl-e is-float is-d3", "#f2c14e"),
+        themeFrame(
+          svgCorn("hf-post") + svgLeaf("hf-cane is-float", "#e07a2f"),
+          svgPie("hf-elf") + svgLeaf("hf-ginger is-float is-d2", "#f2c14e"),
+        ),
+        svgLeaf("hf-footlights is-float", "#c4522a"),
       ),
     );
   }
@@ -866,8 +1239,32 @@
     paint(
       doc,
       artBox(
-        svgSnow("hh-f is-snow") + svgSanta("hh-a") + svgReindeer("hh-b") + svgSnowman("hh-d") + svgSanta("hh-e"),
-        svgSnow("hl-f is-snow") + svgReindeer("hl-a") + svgSnowman("hl-c") + svgSanta("hl-d") + svgReindeer("hl-e"),
+        svgLights("hh-toplights") +
+          svgSnow("hh-xmas-snow is-snow") +
+          svgSnow("hh-xmas-snow-b is-snow is-d3") +
+          svgSleigh("hh-sleigh") +
+          svgTree("hh-xmas-tree-a") +
+          svgElf("hh-elf") +
+          svgGingerbread("hh-ginger") +
+          svgSnowman("hh-snowman") +
+          svgWreath("hh-xmas-wreath") +
+          svgTree("hh-xmas-tree-b") +
+          svgReindeer("hh-deer"),
+        svgSnow("hl-xmas-snow is-snow") +
+          svgLights("hl-xmas-lights") +
+          svgSleigh("hl-sleigh") +
+          svgTree("hl-xmas-tree-a") +
+          svgElf("hl-elf") +
+          svgGingerbread("hl-ginger") +
+          svgSnowman("hl-snowman") +
+          svgWreath("hl-xmas-wreath") +
+          svgReindeer("hl-deer") +
+          svgTree("hl-xmas-tree-b"),
+        themeFrame(
+          svgHollyPost("hf-post") + svgCandyCane("hf-cane") + svgGingerbread("hf-ginger"),
+          svgCandyCane("hf-cane") + svgHollyPost("hf-post") + svgElf("hf-elf"),
+        ),
+        svgLights("hf-footlights"),
       ),
     );
   }
@@ -939,6 +1336,7 @@
     HOLIDAYS: HOLIDAYS,
     easterSunday: easterSunday,
     readThemeQuery: readThemeQuery,
+    normalizeThemeId: normalizeThemeId,
     matchingHolidayIds: matchingHolidayIds,
     activeHolidayId: activeHolidayId,
     selectHolidayTheme: selectHolidayTheme,

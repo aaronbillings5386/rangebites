@@ -33,20 +33,17 @@
    * so connect-src stays 'self' and the server gets the request from the host, not the visitor.
    * Same upstream as live 20261004a: OpenStreetMap France (overpass.openstreetmap.fr).
    * The client list is /api/overpass only. Named in Privacy §5 and §9. */
-  const OVERPASS_URLS = ["/api/overpass"];
-  const OVERPASS_SERVER = { url: OVERPASS_URLS[0], operator: "OpenStreetMap France" }; // overpass.openstreetmap.fr
-  /** Server-side Overpass [timeout:N], each kept under its client abort. */
-  const OVERPASS_TIMEOUT_S = 20;
-  const OVERPASS_FAST_TIMEOUT_S = 10;
-  /** 20261016e (live checklist): client abort ~22 s for the full radius, ~12 s for the quick inner ring.
-   * Do not cut to 6-8 s (slow mobile + busy Overpass). The inner ring and the full radius start together;
-   * the ring usually paints cards first and the full pass replaces it. Only the full pass retries: after a
-   * timeout, 5xx or timeout remark, a backoff (3 s + 0-500 ms jitter, or Retry-After), then one retry on
-   * the same server, but only if at least 8 s of the 30 s cap are left after the backoff. So a quick 5xx or
-   * remark gets a full retry, a 22 s hang does not, and the clear error always shows by 30 s (failsafe 32 s). */
-  const OVERPASS_ATTEMPT_ABORT_MS = 22000;
-  const OVERPASS_FAST_ABORT_MS = 12000;
-  const OVERPASS_TOTAL_CAP_MS = 30000;
+  const OVERPASS_SERVER = { url: "/api/overpass", operator: "OpenStreetMap France" };
+  const OVERPASS_URLS = [OVERPASS_SERVER.url];
+  /** Server-side Overpass [timeout:N], kept under the client abort. */
+  const OVERPASS_TIMEOUT_S = 10;
+  const OVERPASS_FAST_TIMEOUT_S = 8;
+  /** 20261128c (live checklist): one Overpass server (OSM France via /api/overpass).
+   * Client abort ~12 s for the full radius, ~10 s for the quick inner ring.
+   * Overall cap 15 s; no same-server retry and no third-party fallback. */
+  const OVERPASS_ATTEMPT_ABORT_MS = 12000;
+  const OVERPASS_FAST_ABORT_MS = 10000;
+  const OVERPASS_TOTAL_CAP_MS = 15000;
   const OVERPASS_RETRY_MIN_MS = 8000;
   /** Progressive search: inner ring first (cards paint fast), then full radius. */
   const FAST_RING_MILES = 3;
@@ -2032,14 +2029,15 @@
   }
 
   function overpassErrorMessage(err) {
-    if (!err) return "Couldn’t reach OpenStreetMap. Try again.";
+    if (!err) return "Couldn’t load nearby restaurants. Try again.";
     if (err.allBusy) return "The OpenStreetMap server is busy right now. Try again in a minute.";
     if (err.name === "AbortError" || err.timedOut) return "OpenStreetMap didn’t answer in time. Try again in a minute.";
     const m = String(err.message || "");
     if (/HTTP 429/.test(m)) return "OpenStreetMap is busy. Try again in a moment.";
+    if (/HTTP 403/.test(m)) return "Couldn’t load nearby restaurants. Try again.";
     if (/HTTP 50[234]/.test(m)) return "OpenStreetMap is down. Try again.";
     if (/HTTP /.test(m)) return "OpenStreetMap returned an error. Try again.";
-    return "Couldn’t reach OpenStreetMap. Try again.";
+    return "Couldn’t load nearby restaurants. Try again.";
   }
 
   /** In-page cache key: the rounded search area only (centre to 3 decimals, the same rounding the query
@@ -2088,9 +2086,9 @@
       : OVERPASS_BUSY_MS;
   }
 
-  /** 20261004b (gate 3): one Overpass server. One attempt with its own AbortController; after a timeout,
-   * 5xx or timeout remark, a backoff (overpassRetryBackoffMs) and then one retry on the same server if at
-   * least 8 s of the 25 s cap remain after the backoff. A 429/406 shows the busy message at once (and cools
+  /** 20261004b (gate 3): one Overpass server (OSM France via /api/overpass). One attempt with its
+   * own AbortController, aborted at ~12 s (~10 s for the inner ring). Overall cap 15 s. No
+   * same-server retry and no other upstream. A 429/406 shows the busy message at once (and cools
    * the server for 30 s or Retry-After). An empty answer is a real empty list. */
   function overpassRetryBackoffMs(err, rand) {
     const ra = err && err.retryAfterS;
@@ -2101,13 +2099,11 @@
     opts = opts || {};
     const now = opts.now || Date.now;
     const url = OVERPASS_SERVER.url;
-    // 20261016e: the quick inner ring is one ~12 s attempt with no retry; the full pass keeps the retry.
+    // 20261128c: the inner ring is one ~10 s attempt; the full pass is one ~12 s attempt.
+    // Neither retries, and neither calls a third-party Overpass server.
     const fast = opts.mode === "fast";
     const perMs = opts.perMs || (fast ? OVERPASS_FAST_ABORT_MS : OVERPASS_ATTEMPT_ABORT_MS);
     const capMs = opts.capMs || (fast ? OVERPASS_FAST_ABORT_MS : OVERPASS_TOTAL_CAP_MS);
-    const retryMinMs = opts.retryMinMs == null ? OVERPASS_RETRY_MIN_MS : opts.retryMinMs;
-    const maxAttempts = fast ? 1 : 2;
-    const rand = opts.random || Math.random;
     // Shade R3: only typed-city searches (centred on the geocoded city point) are cached. A Locate Me
     // search is never cached, so no device-derived coordinate becomes a cache key.
     const cacheable = opts.cacheable === true;
@@ -2119,19 +2115,26 @@
     const body = "data=" + encodeURIComponent(query);
     const started = now();
 
-    function busyError() {
+    function busyError(all) {
       const e = new Error("Overpass server busy");
-      e.allBusy = true;
+      e.allBusy = !!all;
+      e.retryable = true;
       return e;
     }
 
-    async function fetchOne(budgetMs) {
+    function isRetryable(err) {
+      if (!err) return false;
+      if (err.name === "AbortError" || err.timedOut || err.retryable) return true;
+      const m = String(err.message || "");
+      return /HTTP (403|429|408|5\d\d)/.test(m);
+    }
+
+    async function fetchOne(url, budgetMs) {
       const controller = new AbortController();
       const timer = setTimeout(function () {
         controller.abort();
       }, budgetMs);
       try {
-        // referrerPolicy "origin": the proxy adds the identifying User-Agent/Referer for the server.
         const res = await fetch(url, {
           method: "POST",
           headers: {
@@ -2144,11 +2147,11 @@
         });
         if (res.status === 429 || res.status === 406) {
           overpassBusyUntil.set(url, now() + overpassBusyMs(res));
-          throw busyError();
+          throw busyError(false);
         }
         if (!res.ok) {
           const e = new Error("Overpass HTTP " + res.status);
-          e.retryable = res.status >= 500;
+          e.retryable = res.status === 403 || res.status >= 500;
           e.retryAfterS = parseInt((res.headers && res.headers.get && res.headers.get("Retry-After")) || "", 10);
           throw e;
         }
@@ -2165,34 +2168,23 @@
       }
     }
 
-    if ((overpassBusyUntil.get(url) || 0) > now()) throw busyError();
-    let lastErr = null;
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      if (attempt > 0) {
-        const retryable = lastErr && (lastErr.name === "AbortError" || lastErr.retryable);
-        if (!retryable) break;
-        const backoff = overpassRetryBackoffMs(lastErr, rand);
-        // Only retry if at least 8 s of the cap are still left once the backoff is over.
-        if (capMs - (now() - started) - backoff < retryMinMs) break;
-        try {
-          setStatus("OpenStreetMap is slow… trying again");
-        } catch (_) {}
-        await new Promise(function (resolve) {
-          setTimeout(resolve, backoff);
-        });
-      }
-      const left = capMs - (now() - started);
-      try {
-        const elements = await fetchOne(Math.min(perMs, left));
-        if (cacheable && gen === cacheGen) overpassCachePut(key, elements, now());
-        return normalizeElements(elements, lat, lng);
-      } catch (err) {
-        if (err && err.allBusy) throw err;
-        lastErr = err;
-      }
+    const left = capMs - (now() - started);
+    if ((overpassBusyUntil.get(url) || 0) > now()) {
+      throw busyError(true);
     }
-    if (lastErr && lastErr.name === "AbortError") lastErr.timedOut = true;
-    throw lastErr;
+    if (left < 1500) {
+      const e = new Error("Overpass timed out");
+      e.timedOut = true;
+      throw e;
+    }
+    try {
+      const elements = await fetchOne(url, Math.min(perMs, left));
+      if (cacheable && gen === cacheGen) overpassCachePut(key, elements, now());
+      return normalizeElements(elements, lat, lng);
+    } catch (err) {
+      if (err && err.name === "AbortError") err.timedOut = true;
+      throw err;
+    }
   }
 
   function shortPlaceLabel(displayName, fallback) {
@@ -3409,7 +3401,7 @@
       renderDealRail([]);
       ul.classList.remove("list-appear");
       if (state.searchError) {
-        ul.innerHTML = `<li class="empty"><strong>${escapeHtml(state.searchError)}</strong> We do not invent restaurants.</li>`;
+        ul.innerHTML = `<li class="empty"><strong>${escapeHtml(state.searchError)}</strong> We do not invent restaurants.<div class="empty-cta"><button type="button" class="btn-secondary" id="searchRetryBtn">Retry</button></div></li>`;
         requestAnimationFrame(function () {
           renderMarkers([]);
         });
@@ -3454,7 +3446,7 @@
       renderDealRail([]);
       ul.classList.remove("list-appear");
       ul.innerHTML = state.searchError
-        ? `<li class="empty"><strong>${escapeHtml(state.searchError)}</strong> We do not invent restaurants. Try again or search any city.</li>`
+        ? `<li class="empty"><strong>${escapeHtml(state.searchError)}</strong> We do not invent restaurants.<div class="empty-cta"><button type="button" class="btn-secondary" id="searchRetryBtn">Retry</button></div></li>`
         : state.nameQuery.trim()
           ? `<li class="empty"><strong>No restaurants match that name in this list.</strong> Search food filters the current nearby list.</li>`
           : state.filters.saved
@@ -4039,6 +4031,7 @@
     const gen = ++state.searchGen;
     // Shade R3: remember whether this origin is a typed city (cacheable) or the device (never cached).
     state.searchCacheable = cacheable === true;
+    state.lastSearchKind = "coords";
     // 20261003i: a new origin drops the old area's cards and pins at once, so the skeleton shows and
     // nothing from the previous city can be kept as a "fallback" for this one. Late responses from
     // older searches are already ignored by gen (stillActiveSearch).
@@ -4072,7 +4065,7 @@
         renderList();
         return;
       }
-      state.searchError = "OpenStreetMap didn’t answer in time. Try again in a minute.";
+      state.searchError = "Couldn’t load nearby restaurants. Try again.";
       setStatus(state.searchError);
       renderList();
     }, OVERPASS_TOTAL_CAP_MS + 2000);
@@ -4089,8 +4082,9 @@
     let fastP = Promise.resolve([]);
 
     try {
-      // 20261016e (live checklist): inner ring (~12 s) and full radius (~22 s + one retry) start together.
-      // The inner ring usually lands first and paints cards; the full pass replaces it.
+      // 20261128c (live checklist): inner ring (~10 s) and full radius (~12 s) start together.
+      // Each is one France attempt (no retry, no other upstream). The inner ring usually lands first
+      // and paints cards; the full pass replaces it. Overall cap 15 s, then a Retry button.
       let fullSettled = false;
       if (fetchMi > FAST_RING_MILES) {
         fastP = fetchPlaces(lat, lng, FAST_RING_MILES, { mode: "fast", cacheable: state.searchCacheable }).catch(
@@ -4145,7 +4139,7 @@
       const why = overpassErrorMessage(err);
       state.searchError = why;
       applyPlaces([], { live: false, statusMsg: why });
-      console.warn("Search failed; no fallback places", err && err.name);
+      console.warn("Search failed", err && (err.message || err.name));
     } finally {
       clearTimeout(slowTimer);
       clearTimeout(failSafe);
@@ -4162,6 +4156,19 @@
     }
   }
 
+  function retryLastSearch() {
+    const q = sanitizePlaceQuery(($("#placeSearch") && $("#placeSearch").value) || "");
+    if (Number.isFinite(state.lat) && Number.isFinite(state.lng) && state.searchError && state.lastSearchKind !== "city-lookup") {
+      runSearch(state.lat, state.lng, { glow: false, cacheable: state.searchCacheable });
+      return;
+    }
+    if (q) {
+      searchCityOrZip(q);
+      return;
+    }
+    setStatus("Tap Locate Me, or search any city.");
+  }
+
   let cityInFlight = null; // forge 20261003: ignore a repeat submit of the same text while it runs
   async function searchCityOrZip(raw) {
     cancelPlaceSuggest();
@@ -4176,6 +4183,7 @@
     // fails its gen check and is ignored.
     const gen = ++state.searchGen;
     cityInFlight = { q, gen };
+    state.lastSearchKind = "city-lookup";
     // 20261003j: the old city's cards, pins and counts go now, not when the new results arrive.
     clearResultsForNewSearch();
     state.loading = true;
@@ -4630,6 +4638,14 @@
   }
 
   function bindUI() {
+    const placeList = $("#placeList");
+    if (placeList) {
+      placeList.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest && e.target.closest("#searchRetryBtn");
+        if (btn) retryLastSearch();
+      });
+    }
+
     $("#locateBtn").addEventListener("click", () => {
       cancelPlaceSuggest();
       locateMe();
