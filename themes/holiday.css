@@ -43,14 +43,15 @@ html.theme-thanksgiving {
   --holiday-ground: #2a1810;
 }
 html.theme-christmas {
-  --holiday-ground: #162028;
+  --holiday-ground: #14241c;
 }
 
 html.theme-new-year .header {
-  background-color: #0e1428 !important;
+  background-color: #0c1226 !important;
   background-image:
-    radial-gradient(60% 140% at 78% -40%, rgba(242, 193, 78, 0.28), transparent 62%),
-    linear-gradient(180deg, #0e1428 0%, #14110e 100%) !important;
+    radial-gradient(70% 160% at 88% -30%, rgba(242, 193, 78, 0.34), transparent 58%),
+    radial-gradient(50% 120% at 8% 120%, rgba(126, 182, 255, 0.16), transparent 64%),
+    linear-gradient(180deg, #0c1226 0%, #14110e 100%) !important;
 }
 html.theme-mlk .header {
   background-color: #1a2744 !important;
@@ -59,10 +60,11 @@ html.theme-mlk .header {
     linear-gradient(180deg, #1a2744 0%, #14110e 100%) !important;
 }
 html.theme-valentines .header {
-  background-color: #1c1016 !important;
+  background-color: #1a0e14 !important;
   background-image:
-    radial-gradient(60% 140% at 78% -40%, rgba(255, 122, 162, 0.28), transparent 62%),
-    linear-gradient(180deg, #1c1016 0%, #14110e 100%) !important;
+    radial-gradient(70% 160% at 86% -28%, rgba(255, 122, 162, 0.36), transparent 58%),
+    radial-gradient(45% 110% at 12% 120%, rgba(255, 143, 163, 0.16), transparent 65%),
+    linear-gradient(180deg, #1a0e14 0%, #14110e 100%) !important;
 }
 html.theme-presidents .header {
   background-color: #0e1a33 !important;
@@ -71,16 +73,18 @@ html.theme-presidents .header {
     linear-gradient(180deg, #0e1a33 0%, #14110e 100%) !important;
 }
 html.theme-st-patricks .header {
-  background-color: #0c1a12 !important;
+  background-color: #0a1810 !important;
   background-image:
-    radial-gradient(60% 140% at 78% -40%, rgba(61, 190, 106, 0.28), transparent 62%),
-    linear-gradient(180deg, #0c1a12 0%, #14110e 100%) !important;
+    radial-gradient(70% 160% at 86% -28%, rgba(61, 190, 106, 0.34), transparent 58%),
+    radial-gradient(46% 110% at 10% 120%, rgba(242, 193, 78, 0.14), transparent 65%),
+    linear-gradient(180deg, #0a1810 0%, #14110e 100%) !important;
 }
 html.theme-easter .header {
-  background-color: #1a1420 !important;
+  background-color: #181320 !important;
   background-image:
-    radial-gradient(60% 140% at 78% -40%, rgba(255, 183, 200, 0.22), transparent 62%),
-    linear-gradient(180deg, #1a1420 0%, #14110e 100%) !important;
+    radial-gradient(70% 160% at 86% -28%, rgba(255, 183, 200, 0.28), transparent 58%),
+    radial-gradient(46% 110% at 10% 120%, rgba(200, 240, 212, 0.16), transparent 65%),
+    linear-gradient(180deg, #181320 0%, #14110e 100%) !important;
 }
 html.theme-memorial .header {
   background-color: #1a2744 !important;
@@ -89,10 +93,11 @@ html.theme-memorial .header {
     linear-gradient(180deg, #1a2744 0%, #14110e 100%) !important;
 }
 html.theme-independence .header {
-  background-color: #0e1428 !important;
+  background-color: #0c1228 !important;
   background-image:
-    radial-gradient(60% 140% at 78% -40%, rgba(126, 182, 255, 0.28), transparent 62%),
-    linear-gradient(180deg, #0e1428 0%, #14110e 100%) !important;
+    radial-gradient(60% 140% at 86% -28%, rgba(126, 182, 255, 0.32), transparent 58%),
+    radial-gradient(46% 110% at 8% 120%, rgba(192, 57, 43, 0.18), transparent 64%),
+    linear-gradient(180deg, #0c1228 0%, #14110e 100%) !important;
 }
 html.theme-labor .header {
   background-color: #141c28 !important;
@@ -103,7 +108,8 @@ html.theme-labor .header {
 html.theme-halloween .header {
   background-color: #16111c !important;
   background-image:
-    radial-gradient(60% 140% at 78% -40%, rgba(140, 80, 200, 0.28), transparent 62%),
+    radial-gradient(70% 160% at 86% -28%, rgba(140, 80, 200, 0.34), transparent 58%),
+    radial-gradient(50% 120% at 14% 120%, rgba(227, 106, 20, 0.16), transparent 64%),
     linear-gradient(180deg, #1c1428 0%, #14110e 100%) !important;
 }
 html.theme-veterans .header {
@@ -113,28 +119,43 @@ html.theme-veterans .header {
     linear-gradient(180deg, #1a2744 0%, #14110e 100%) !important;
 }
 html.theme-thanksgiving .header {
-  background-color: #24160f !important;
+  background-color: #22140e !important;
   background-image:
-    radial-gradient(60% 140% at 78% -40%, rgba(224, 122, 47, 0.28), transparent 62%),
-    linear-gradient(180deg, #24160f 0%, #14110e 100%) !important;
+    radial-gradient(70% 160% at 86% -28%, rgba(224, 122, 47, 0.34), transparent 58%),
+    radial-gradient(46% 110% at 10% 120%, rgba(242, 193, 78, 0.12), transparent 65%),
+    linear-gradient(180deg, #22140e 0%, #14110e 100%) !important;
 }
 html.theme-christmas .header {
-  background-color: #141c22 !important;
+  background-color: #101c18 !important;
   background-image:
-    radial-gradient(60% 140% at 78% -40%, rgba(31, 122, 77, 0.28), transparent 62%),
-    linear-gradient(180deg, #141c22 0%, #14110e 100%) !important;
+    radial-gradient(72% 160% at 88% -24%, rgba(242, 193, 78, 0.26), transparent 56%),
+    radial-gradient(52% 120% at 10% 120%, rgba(31, 122, 77, 0.34), transparent 64%),
+    linear-gradient(180deg, #101c18 0%, #14110e 100%) !important;
 }
 
+html.theme-holiday .header {
+  position: relative;
+  padding-top: calc(20px + var(--safe-top));
+}
 html.theme-holiday .holiday-header-art {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: auto;
-  right: 120px;
-  width: 280px;
+  left: 200px;
+  right: 96px;
+  width: auto;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+}
+html.theme-holiday .hh-toplights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  width: 100%;
+  height: 18px;
+  z-index: 1;
 }
 
 html.theme-holiday .brand,
@@ -146,7 +167,9 @@ html.theme-holiday .header-right {
 html.theme-holiday .holiday-header-art,
 html.theme-holiday .holiday-header-art *,
 html.theme-holiday .holiday-list-scene,
-html.theme-holiday .holiday-list-scene * {
+html.theme-holiday .holiday-list-scene *,
+html.theme-holiday .holiday-frame,
+html.theme-holiday .holiday-frame * {
   pointer-events: none !important;
 }
 
@@ -167,6 +190,18 @@ html.theme-holiday .deal-rail-wrap {
   position: relative;
   z-index: 1;
 }
+/* Keep list copy clear of the side ornaments (frame is hidden once cards appear). */
+@media (min-width: 768px) {
+  html.theme-holiday .list-section:not(:has(.place-card)) .list-header,
+  html.theme-holiday .list-section:not(:has(.place-card)) .first-search-notice,
+  html.theme-holiday .list-section:not(:has(.place-card)) .deal-note,
+  html.theme-holiday .list-section:not(:has(.place-card)) .name-search,
+  html.theme-holiday .list-section:not(:has(.place-card)) .icon-legend,
+  html.theme-holiday .list-section:not(:has(.place-card)) .place-list {
+    padding-left: 52px;
+    padding-right: 52px;
+  }
+}
 
 html.theme-holiday .holiday-list-scene {
   position: absolute;
@@ -177,11 +212,37 @@ html.theme-holiday .holiday-list-scene {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  opacity: 0.42;
+  opacity: 0.92;
 }
 
-html.theme-holiday .list-section:has(.place-card) .holiday-list-scene {
+html.theme-holiday .list-section:has(.place-card) {
+  padding-bottom: calc(24px + var(--safe-bottom)) !important;
+}
+html.theme-holiday .list-section:has(.place-card) .holiday-list-scene,
+html.theme-holiday .list-section:has(.place-card) .holiday-frame {
   display: none;
+}
+html.theme-holiday .holiday-footer-edge,
+html.theme-holiday .holiday-footer-edge * {
+  pointer-events: none !important;
+}
+html.theme-holiday .holiday-footer-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22px;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+html.theme-holiday .hf-footlights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 18px;
 }
 
 html.theme-holiday .holiday-list-scene::before {
@@ -406,7 +467,18 @@ html.theme-holiday .is-burst {
   transform-origin: center;
 }
 html.theme-holiday .is-snow {
-  animation: rb-snow 7s linear infinite;
+  animation: rb-snow 9s linear infinite;
+}
+html.theme-christmas .hh-xmas-snow-b,
+html.theme-christmas .hl-xmas-snow-b {
+  animation-name: rb-snow-b;
+  animation-duration: 13s;
+}
+html.theme-holiday .is-glow {
+  animation: rb-twinkle 1.8s ease-in-out infinite;
+}
+html.theme-christmas .is-glow {
+  filter: drop-shadow(0 0 3px rgba(242, 193, 78, 0.85));
 }
 html.theme-holiday .is-d2 {
   animation-delay: -1.5s;
@@ -447,10 +519,27 @@ html.theme-halloween .hh-glow {
 }
 @keyframes rb-snow {
   0% {
-    transform: translate3d(0, -8px, 0);
+    transform: translate3d(0, -12%, 0);
   }
   100% {
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(6px, 28%, 0);
+  }
+}
+@keyframes rb-snow-b {
+  0% {
+    transform: translate3d(0, -18%, 0);
+  }
+  100% {
+    transform: translate3d(-8px, 32%, 0);
+  }
+}
+@keyframes rb-twinkle {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 1;
   }
 }
 @keyframes rb-bat-float {
@@ -477,7 +566,7 @@ html.theme-halloween .hh-glow {
     --holiday-scene-h: 48px;
   }
   html.theme-holiday .holiday-list-scene {
-    opacity: 0.4;
+    opacity: 0.9;
   }
   html.theme-holiday .hl-b,
   html.theme-holiday .hl-c,
@@ -587,6 +676,9 @@ html.theme-halloween .hh-glow {
   html.theme-holiday .is-burst,
   html.theme-holiday .is-snow,
   html.theme-holiday .is-glow,
+  html.theme-christmas .hh-xmas-snow,
+  html.theme-christmas .hh-xmas-snow-b,
+  html.theme-christmas .hl-xmas-snow,
   html.theme-halloween .hh-bat,
   html.theme-halloween .hh-bat-b,
   html.theme-halloween .hl-bat,
@@ -594,19 +686,345 @@ html.theme-halloween .hh-glow {
   html.theme-halloween .hh-glow {
     animation: none !important;
   }
-  html.theme-halloween .hh-glow {
-    opacity: 0.4;
+  html.theme-halloween .hh-glow,
+  html.theme-holiday .is-glow {
+    opacity: 0.85;
+    filter: drop-shadow(0 0 2px rgba(242, 193, 78, 0.55));
   }
 }
 
-/* 20261016e: on phones the header art only fills the free gap between brand and About (never overlaps) */
+/* 20261128c: desktop art fills the header gap; phones get a slim full-width band under the brand row. */
 @media (max-width: 767px) {
-  html.theme-holiday .header { display: flex; align-items: center; }
-  html.theme-holiday .brand { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 96px); }
-  html.theme-holiday .holiday-header-art { min-width: 0; }
-  html.theme-holiday .holiday-header-art { position: relative !important; top: auto; bottom: auto; right: auto !important; left: auto !important; width: auto !important; flex: 1 1 0; min-width: 0; align-self: stretch; order: 1; }
-  html.theme-holiday .header-right { order: 2; flex: none; }
+  html.theme-holiday .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-top: calc(16px + var(--safe-top));
+    padding-bottom: 0;
+  }
+  html.theme-holiday .brand {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: calc(100% - 96px);
+    position: relative;
+    z-index: 2;
+  }
+  html.theme-holiday .header-right {
+    order: 2;
+    flex: none;
+    position: relative;
+    z-index: 2;
+  }
+  html.theme-holiday .holiday-header-art {
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    height: 48px;
+    flex: 1 0 100%;
+    order: 3;
+    overflow: hidden;
+    pointer-events: none !important;
+  }
+  html.theme-holiday .holiday-frame {
+    display: none;
+  }
+  html.theme-holiday .hh-toplights {
+    top: 2px;
+    height: 14px;
+  }
 }
-@media (max-width: 480px) {
-  html.theme-holiday .holiday-header-art { display: none !important; }
+
+
+
+/* 20261128c: showpiece layout. Art stays in the header gap and empty-list scene. */
+html.theme-christmas .hh-xmas-snow,
+html.theme-christmas .hh-xmas-snow-b,
+html.theme-christmas .hl-xmas-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+html.theme-christmas .hh-xmas-lights,
+html.theme-christmas .hl-xmas-lights,
+html.theme-holiday .hh-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 16px;
+  z-index: 1;
+}
+html.theme-christmas .hh-xmas-tree-a {
+  position: absolute;
+  left: 8px;
+  bottom: 2px;
+  width: 44px;
+  height: 54px;
+}
+html.theme-christmas .hh-xmas-wreath {
+  position: absolute;
+  left: 110px;
+  top: 4px;
+  width: 34px;
+  height: 34px;
+}
+html.theme-christmas .hh-xmas-tree-b {
+  position: absolute;
+  left: 210px;
+  bottom: 0;
+  width: 52px;
+  height: 62px;
+}
+html.theme-christmas .hl-xmas-tree-a {
+  position: absolute;
+  left: 16px;
+  bottom: 8px;
+  width: 70px;
+  height: 86px;
+}
+html.theme-christmas .hl-xmas-wreath {
+  position: absolute;
+  left: 46%;
+  bottom: 28px;
+  width: 56px;
+  height: 56px;
+}
+html.theme-christmas .hl-xmas-tree-b {
+  position: absolute;
+  right: 16px;
+  bottom: 6px;
+  width: 84px;
+  height: 100px;
+}
+html.theme-christmas .holiday-list-scene::before {
+  height: 22px;
+  background: linear-gradient(180deg, transparent, rgba(238, 243, 244, 0.55));
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+html.theme-halloween .hh-web {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 86px;
+  height: 44px;
+  opacity: 0.7;
+}
+html.theme-halloween .hl-web {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 110px;
+  height: 56px;
+  opacity: 0.55;
+}
+@media (max-width: 767px) {
+  html.theme-christmas .hh-xmas-snow-b,
+  html.theme-halloween .hh-web {
+    display: none;
+  }
+}
+
+/* 20261128c: header band figures + list-side frame (never over the map). */
+html.theme-holiday .holiday-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+html.theme-holiday .hf-left,
+html.theme-holiday .hf-right {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  width: 44px;
+  pointer-events: none;
+}
+html.theme-holiday .hf-left { left: 2px; }
+html.theme-holiday .hf-right { right: 2px; }
+html.theme-holiday .hf-left > *,
+html.theme-holiday .hf-right > * {
+  display: block;
+  width: 36px;
+  height: auto;
+  margin: 8px auto 0;
+}
+html.theme-holiday .hh-sleigh {
+  position: absolute;
+  left: 8px;
+  bottom: 2px;
+  width: 150px;
+  height: 44px;
+}
+html.theme-holiday .hh-elf {
+  position: absolute;
+  left: 155px;
+  bottom: 0;
+  width: 28px;
+  height: 44px;
+}
+html.theme-holiday .hh-ginger {
+  position: absolute;
+  left: 186px;
+  bottom: 0;
+  width: 26px;
+  height: 40px;
+}
+html.theme-holiday .hh-deer {
+  position: absolute;
+  right: 58px;
+  bottom: 4px;
+  width: 42px;
+  height: 34px;
+}
+html.theme-christmas .hh-xmas-tree-a {
+  left: auto;
+  right: 96px;
+  bottom: 0;
+  width: 40px;
+  height: 50px;
+}
+html.theme-christmas .hh-xmas-wreath {
+  left: auto;
+  right: 62px;
+  top: 18px;
+  width: 28px;
+  height: 28px;
+}
+html.theme-christmas .hh-xmas-tree-b {
+  left: auto;
+  right: 8px;
+  bottom: 0;
+  width: 48px;
+  height: 58px;
+}
+html.theme-christmas .hl-sleigh {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  width: 180px;
+  height: 52px;
+}
+html.theme-christmas .hl-elf {
+  position: absolute;
+  left: 190px;
+  bottom: 8px;
+  width: 36px;
+  height: 56px;
+}
+html.theme-christmas .hl-ginger {
+  position: absolute;
+  left: 230px;
+  bottom: 8px;
+  width: 32px;
+  height: 50px;
+}
+html.theme-holiday .hl-sleigh {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: 160px;
+  height: 56px;
+}
+
+@media (max-width: 767px) {
+  /* Rich but slim 48px header band: keep the named Christmas figures visible. */
+  html.theme-holiday .holiday-header-art > .hh-c,
+  html.theme-holiday .holiday-header-art > .hh-e,
+  html.theme-holiday .holiday-header-art > .hh-g,
+  html.theme-holiday .hh-elf,
+  html.theme-holiday .hh-ginger,
+  html.theme-holiday .hh-deer,
+  html.theme-holiday .hh-snowman,
+  html.theme-christmas .hh-xmas-wreath {
+    display: block !important;
+  }
+  html.theme-holiday .hh-sleigh {
+    left: 4px;
+    width: 100px;
+    height: 30px;
+    bottom: 0;
+  }
+  html.theme-holiday .hh-elf {
+    left: 104px;
+    width: 18px;
+    height: 28px;
+    bottom: 0;
+  }
+  html.theme-holiday .hh-ginger {
+    left: 122px;
+    width: 16px;
+    height: 26px;
+    bottom: 0;
+  }
+  html.theme-holiday .hh-snowman {
+    left: 140px;
+    width: 16px;
+    height: 28px;
+    bottom: 0;
+  }
+  html.theme-holiday .hh-deer {
+    right: 78px;
+    width: 26px;
+    height: 22px;
+    bottom: 2px;
+  }
+  html.theme-christmas .hh-xmas-wreath {
+    right: 54px;
+    top: auto;
+    bottom: 6px;
+    width: 18px;
+    height: 18px;
+  }
+  html.theme-christmas .hh-xmas-tree-a {
+    right: 36px;
+    width: 26px;
+    height: 32px;
+  }
+  html.theme-christmas .hh-xmas-tree-b {
+    right: 4px;
+    width: 32px;
+    height: 38px;
+  }
+  html.theme-holiday .hh-c {
+    left: 160px;
+    top: auto;
+    bottom: 2px;
+    width: 22px;
+    height: 26px;
+  }
+  html.theme-holiday .hh-e {
+    right: 112px;
+    top: auto;
+    bottom: 2px;
+    width: 22px;
+    height: 26px;
+  }
+}
+
+html.theme-holiday .hh-snowman {
+  position: absolute;
+  left: 214px;
+  bottom: 0;
+  width: 24px;
+  height: 38px;
+}
+html.theme-christmas .hl-snowman {
+  position: absolute;
+  left: 264px;
+  bottom: 8px;
+  width: 28px;
+  height: 44px;
+}
+html.theme-christmas .hl-deer {
+  position: absolute;
+  right: 108px;
+  bottom: 8px;
+  width: 48px;
+  height: 36px;
 }
